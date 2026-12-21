@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -47,6 +49,14 @@ jobs:
 
       - name: Generate JSON schemas
         run: npm run generate:schemas
+
+      - name: Generate /api/v1/status.json
+        if: github.ref == 'refs/heads/main'
+        uses: kreier/status-api/.github/actions/generate-status@main
+        with:
+          site_dir: 'app/dist'
+          build_type: 'node'
+          source_path: '.'
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main'
